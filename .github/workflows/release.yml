@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build package artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+      - name: Build package
+        run: |
+          composer validate --strict
+          composer archive --format=zip --dir=dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/*.zip
+
+  # Publishing is intentionally disabled. Enable the job and add the registry credentials as
+  # repository secrets only after PaySafe approves the release.
+  publish:
+    name: Publish (disabled)
+    needs: build
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish
+        run: echo "Packagist publishes from the GitHub tag; nothing to upload"
